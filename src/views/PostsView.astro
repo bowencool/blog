@@ -1,0 +1,47 @@
+---
+import Pagination from "@components/Pagination.astro";
+import PostCard from "@components/PostCard.astro";
+import type { Locale } from "@i18n/ui";
+import { localizePath, t } from "@i18n/utils";
+import PageLayout from "@layouts/PageLayout.astro";
+import type { BlogPost } from "@utils/posts";
+
+export interface Props {
+  lang: Locale;
+  currentPage: number;
+  totalPages: number;
+  paginatedPosts: BlogPost[];
+}
+
+const { lang, currentPage, totalPages, paginatedPosts } = Astro.props;
+const title =
+  currentPage > 1 ? `${t(lang, "posts")} (${t(lang, "pageTemplate", { n: currentPage })})` : t(lang, "posts");
+---
+
+<PageLayout lang={lang} title={title} description={t(lang, "postsDesc")} activeNav="posts">
+  <header class="mb-8 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/80">
+    <div class="flex flex-wrap items-baseline gap-3">
+      <h1 class="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">{t(lang, "posts")}</h1>
+      {currentPage > 1 && (
+        <span class="font-mono text-sm text-zinc-400 dark:text-zinc-500">
+          {t(lang, "pageTemplate", { n: currentPage })}
+        </span>
+      )}
+    </div>
+    <p class="mt-2 text-sm text-zinc-600 sm:text-base dark:text-zinc-400">{t(lang, "postsDesc")}</p>
+  </header>
+
+  <div class="divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
+    {paginatedPosts.map(post => (
+      <PostCard post={post} lang={lang} variant="list" headingTag="h2" />
+    ))}
+  </div>
+
+  <Pagination
+    lang={lang}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    prevUrl={localizePath(currentPage - 1 === 1 ? "/posts" : `/posts/${currentPage - 1}`, lang)}
+    nextUrl={localizePath(`/posts/${currentPage + 1}`, lang)}
+  />
+</PageLayout>

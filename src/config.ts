@@ -1,50 +1,43 @@
-import type { Site, SocialObjects } from "./types";
-import { t } from "i18next";
+import type { Site, SocialItem } from "./types";
 
 export const SITE: Site = {
+  website: "https://blog.bowen.cool",
+  author: "Bowen",
   ogImage: "og.jpg",
-  lightAndDarkMode: true,
   postPerPage: 5,
-  scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
+  scheduledPostMargin: 15 * 60 * 1000,
   tagRssable: tag => tag.count >= 3,
 };
 
-export const LOGO_IMAGE = {
-  enable: false,
-  svg: true,
-  width: 216,
-  height: 46,
-};
-
-export const SOCIALS: SocialObjects = [
+export const SOCIALS: SocialItem[] = [
   {
     name: "Github",
     href: "https://github.com/bowencool",
-    linkTitle: `Follow ${t("websiteAuthor")} on Github`,
+    label: "GitHub",
     active: true,
   },
   {
     name: "Bilibili",
     href: "https://space.bilibili.com/263249661",
-    linkTitle: `Follow ${t("websiteAuthor")} on Bilibili`,
+    label: "Bilibili",
     active: true,
   },
   {
     name: "YouTube",
     href: "https://www.youtube.com/@bowencool",
-    linkTitle: `Subscribe ${t("websiteAuthor")}'s Channel on YouTube`,
+    label: "YouTube",
     active: true,
   },
   {
     name: "Twitter",
-    href: "https://twitter.com/bowencool_",
-    linkTitle: `Follow ${t("websiteAuthor")} on Twitter`,
+    href: "https://x.com/bowencool_",
+    label: "X",
     active: true,
   },
   {
     name: "Mail",
     href: "mailto:root@bowen.cool",
-    linkTitle: `Send an email to ${t("websiteAuthor")}`,
+    label: "Email",
     active: true,
   },
 ];

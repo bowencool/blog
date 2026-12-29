@@ -1,38 +1,27 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
-import TagPosts from "@layouts/TagPosts.astro";
-import getUniqueTags, { type Tag } from "@utils/getUniqueTags";
-import getPageNumbers from "@utils/getPageNumbers";
-import getPagination from "@utils/getPagination";
-import i18next, { t, changeLanguage } from "i18next";
-import { getPostsByLang } from "@utils/getPosts";
-
-changeLanguage("en");
+import { getPageNumbers, getPagination, getPostsByLang, getUniqueTags, type TagGroup } from "@utils/posts";
+import TagPostsView from "@views/TagPostsView.astro";
 
 export interface Props {
-  post: CollectionEntry<"blog">;
-  tag: Tag;
+  tag: TagGroup;
 }
+
 export async function getStaticPaths() {
-  const posts = await getPostsByLang(i18next.language);
+  const posts = await getPostsByLang("en");
   const tags = getUniqueTags(posts);
-  return tags.flatMap(tag => {
-    const totalPages = getPageNumbers(tag.posts.length);
-    return totalPages
+  return tags.flatMap(tag =>
+    getPageNumbers(tag.posts.length)
       .filter(page => page > 1)
       .map(page => ({
-        params: { tag: tag.slug, page },
+        params: { tag: tag.slug, page: String(page) },
         props: { tag },
-      }));
-  });
+      }))
+  );
 }
+
 const { page } = Astro.params;
 const { tag } = Astro.props;
-const postsByTag = tag.posts;
-const pagination = getPagination({
-  posts: postsByTag,
-  page,
-});
+const pagination = getPagination({ posts: tag.posts, page });
 ---
 
-<TagPosts {...pagination} {tag} />
+<TagPostsView lang="en" tag={tag} {...pagination} />

@@ -1,0 +1,41 @@
+---
+import type { Locale } from "@i18n/ui";
+import { switchLangPath } from "@i18n/utils";
+
+export interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const targetLang: Locale = lang === "en" ? "zh" : "en";
+const targetHref = switchLangPath(Astro.url.pathname, targetLang);
+const label = targetLang === "zh" ? "切换为中文" : "Switch to English";
+---
+
+<a
+  href={targetHref}
+  hreflang={targetLang}
+  aria-label={label}
+  title={label}
+  class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100"
+>
+  <!-- Standard Languages (文/A) icon -->
+  <svg
+    class="h-4 w-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m5 8 6 6"></path>
+    <path d="m4 14 6-6 2-3"></path>
+    <path d="M2 5h12"></path>
+    <path d="M7 2h1"></path>
+    <path d="m22 22-5-10-5 10"></path>
+    <path d="M14 18h6"></path>
+  </svg>
+  <span class="sr-only">{label}</span>
+</a>

@@ -1,10 +1,9 @@
+import { generateOgImageForSite } from "@utils/og";
 import type { APIRoute } from "astro";
-import { generateOgImageForSite } from "@utils/generateOgImages";
-import { changeLanguage } from "i18next";
 
 export const GET: APIRoute = async () => {
-  changeLanguage("en");
-  return new Response(await generateOgImageForSite(), {
+  const png = await generateOgImageForSite();
+  return new Response(new Uint8Array(png), {
     headers: { "Content-Type": "image/png" },
   });
 };

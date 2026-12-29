@@ -1,0 +1,40 @@
+<script>
+  function decodeBase64Utf8(base64: string): string {
+    const bin = atob(base64);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function renderMermaidDiagrams() {
+    const containers = Array.from(document.querySelectorAll<HTMLElement>("[data-mermaid]"));
+    if (containers.length === 0) return;
+
+    const { default: mermaid } = await import("mermaid");
+    const isDark = document.documentElement.classList.contains("dark");
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "loose",
+      theme: isDark ? "dark" : "neutral",
+      fontFamily: "var(--font-sans)",
+    });
+
+    for (let i = 0; i < containers.length; i++) {
+      const el = containers[i];
+      const encoded = el.dataset.mermaid;
+      if (!encoded) continue;
+      try {
+        const source = decodeBase64Utf8(encoded);
+        const renderId = `mermaid-svg-${Date.now()}-${i}`;
+        const { svg } = await mermaid.render(renderId, source);
+        el.innerHTML = svg;
+      } catch (err) {
+        console.error("Failed to render Mermaid diagram:", err);
+      }
+    }
+  }
+
+  renderMermaidDiagrams();
+  document.addEventListener("astro:page-load", renderMermaidDiagrams);
+  window.addEventListener("theme-change", renderMermaidDiagrams);
+</script>

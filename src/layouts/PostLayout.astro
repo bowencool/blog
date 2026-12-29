@@ -1,0 +1,352 @@
+---
+import { render } from "astro:content";
+import Footer from "@components/Footer.astro";
+import GiscusComments from "@components/GiscusComments.astro";
+import Header from "@components/Header.astro";
+import MermaidHydrator from "@components/MermaidHydrator.astro";
+import ShareLinks from "@components/ShareLinks.astro";
+import TableOfContents from "@components/TableOfContents.astro";
+import type { Locale } from "@i18n/ui";
+import { formatDate, localizePath, t, tTag } from "@i18n/utils";
+import { type BlogPost, estimateReadingTime, getPostLang, getPostPermalink } from "@utils/posts";
+import { slugifyStr } from "@utils/slugify";
+import BaseLayout from "./BaseLayout.astro";
+
+export interface Props {
+  post: BlogPost;
+  lang: Locale;
+}
+
+const { post, lang } = Astro.props;
+const {
+  title,
+  author,
+  description,
+  ogImage,
+  canonicalURL,
+  originalUrl,
+  pubDatetime,
+  modDatetime,
+  collapseDepth,
+  tags,
+} = post.data;
+
+const permalink = getPostPermalink(post);
+const transitionName = `post-${permalink.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+const { Content, headings } = await render(post);
+const readingMinutes = estimateReadingTime(post.body);
+const postLang = getPostLang(post.id);
+const showLangFallbackBadge = postLang !== lang;
+
+const ogImageUrl = typeof ogImage === "string" ? ogImage : ogImage?.src;
+const ogUrl = new URL(ogImageUrl ?? `/posts/${permalink}.png`, Astro.url.origin).href;
+const fullUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
+const hasMermaid = /^ {0,3}```[ \t]*mermaid(?:[ \t].*)?$/m.test(post.body ?? "");
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  author={author}
+  description={description}
+  pubDatetime={pubDatetime}
+  modDatetime={modDatetime}
+  canonicalURL={canonicalURL}
+  ogImage={ogUrl}
+>
+  <!-- Reading progress bar -->
+  <div
+    class="reading-progress fixed top-0 right-0 left-0 z-50 h-0.5 bg-blue-600 dark:bg-blue-400"
+    aria-hidden="true"
+  ></div>
+
+  <Header lang={lang} activeNav="posts" />
+
+  <div class="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-20 sm:px-6 sm:pt-12">
+    <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-12">
+      <!-- Main article column -->
+      <main id="main-content" class="min-w-0">
+        <!-- Back link -->
+        <div class="mb-6">
+          <a
+            href={localizePath("/posts", lang)}
+            data-go-back
+            data-fallback={localizePath("/posts", lang)}
+            class="inline-flex items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+            <span>{t(lang, "goBack")}</span>
+          </a>
+        </div>
+
+        <!-- Indexed Article Region (Header + Body for Pagefind) -->
+        <div data-pagefind-body>
+          <!-- Article Header -->
+          <header class="mb-10 border-b border-zinc-200/80 pb-8 dark:border-zinc-800/80">
+            <div
+              data-pagefind-ignore
+              class="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-zinc-500 dark:text-zinc-400"
+            >
+              <time datetime={pubDatetime.toISOString()}>
+                {t(lang, "publishedAt")} {formatDate(pubDatetime, lang)}
+              </time>
+              {modDatetime && (
+                <>
+                  <span class="text-zinc-300 dark:text-zinc-700">·</span>
+                  <time datetime={modDatetime.toISOString()}>
+                    {t(lang, "updatedAt")} {formatDate(modDatetime, lang)}
+                  </time>
+                </>
+              )}
+              <span class="text-zinc-300 dark:text-zinc-700">·</span>
+              <span>{t(lang, "readingTimeTemplate", { min: readingMinutes })}</span>
+              {showLangFallbackBadge && (
+                <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                  {postLang === "zh" ? t(lang, "zhOnlyBadge") : t(lang, "enOnlyBadge")}
+                </span>
+              )}
+            </div>
+
+            <h1
+              transition:name={transitionName}
+              data-pagefind-meta="title"
+              class="text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-white"
+            >
+              {title}
+            </h1>
+
+            {description && (
+              <p class="mt-4 text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">{description}</p>
+            )}
+
+            {tags.length > 0 && (
+              <div class="mt-5 flex flex-wrap gap-2">
+                {tags.map(tag => {
+                  const slug = slugifyStr(tag);
+                  return (
+                    <a
+                      href={localizePath(`/tags/${slug}`, lang)}
+                      class="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-600 transition-colors hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-blue-800 dark:hover:bg-blue-950/50 dark:hover:text-blue-300"
+                    >
+                      #{tTag(lang, slug, tag)}
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </header>
+
+          <!-- Article Body + Sticky Back-to-Top -->
+          <div>
+            <article
+              id="article"
+              data-copy-label={t(lang, "copy")}
+              data-copied-label={t(lang, "copied")}
+              class="prose prose-zinc dark:prose-invert max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:font-medium prose-a:text-blue-600 prose-a:underline-offset-4 prose-a:decoration-blue-600/40 hover:prose-a:decoration-blue-600 dark:prose-a:text-blue-400 dark:prose-a:decoration-blue-400/40 dark:hover:prose-a:decoration-blue-400 prose-blockquote:border-l-blue-500 prose-blockquote:font-normal prose-blockquote:text-zinc-600 dark:prose-blockquote:text-zinc-400 prose-code:rounded prose-code:bg-zinc-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.875em] prose-code:font-normal prose-code:text-zinc-800 dark:prose-code:bg-zinc-800/80 dark:prose-code:text-zinc-200 prose-pre:bg-transparent prose-pre:p-0 prose-img:mx-auto prose-img:rounded-xl prose-img:border prose-img:border-zinc-200 dark:prose-img:border-zinc-800 prose-hr:border-zinc-200 dark:prose-hr:border-zinc-800"
+            >
+              <Content />
+            </article>
+
+            <div data-pagefind-ignore class="pointer-events-none sticky bottom-6 z-30 mt-8 flex justify-end">
+              <button
+                type="button"
+                data-back-to-top
+                class="pointer-events-none inline-flex translate-y-2 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-white/90 px-3.5 py-2 text-xs font-medium text-zinc-600 opacity-0 shadow-sm backdrop-blur-md transition-all duration-200 hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 data-[visible=true]:pointer-events-auto data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white"
+              >
+                <svg
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m18 15-6-6-6 6"></path>
+                </svg>
+                <span>{t(lang, "backToTop")}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post footer: Share (symmetric vertical padding) -->
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200/80 py-6 dark:border-zinc-800/80">
+          <ShareLinks lang={lang} url={fullUrl} title={title} />
+        </div>
+
+        <!-- Bottom AdSense slot (PROD only) -->
+        {import.meta.env.PROD && (
+          <div class="overflow-hidden border-t border-zinc-200/80 py-6 dark:border-zinc-800/80">
+            <ins
+              class="adsbygoogle"
+              style="display:block;width:100%;height:90px;"
+              data-ad-client="ca-pub-2549574061595223"
+              data-ad-slot="3112953036"
+            />
+          </div>
+        )}
+
+        <!-- Giscus Comments -->
+        <GiscusComments permalink={permalink} originalUrl={originalUrl} lang={lang} />
+      </main>
+
+      <!-- Sticky Desktop Sidebar: TOC + AdSense -->
+      <aside class="hidden lg:block">
+        <div class="sticky top-24 space-y-8">
+          <TableOfContents headings={headings} lang={lang} collapseDepth={collapseDepth} />
+
+          {import.meta.env.PROD && (
+            <div class="overflow-hidden">
+              <ins
+                class="adsbygoogle"
+                style="display:inline-block;width:224px;height:600px;"
+                data-ad-client="ca-pub-2549574061595223"
+                data-ad-slot="9811730897"
+              />
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <Footer lang={lang} />
+
+  {hasMermaid && <MermaidHydrator />}
+
+  <script>
+    let scrollListenerBound = false;
+
+    function syncBackToTop() {
+      const btn = document.querySelector<HTMLButtonElement>("[data-back-to-top]");
+      if (!btn) return;
+      btn.dataset.visible = window.scrollY > 240 ? "true" : "false";
+    }
+
+    function initArticleInteractions() {
+      // Sticky back-to-top button
+      const topBtn = document.querySelector<HTMLButtonElement>("[data-back-to-top]");
+      if (topBtn && topBtn.dataset.bound !== "true") {
+        topBtn.dataset.bound = "true";
+        topBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      syncBackToTop();
+      if (!scrollListenerBound) {
+        scrollListenerBound = true;
+        window.addEventListener("scroll", syncBackToTop, { passive: true });
+      }
+
+      // Go-back button (prefer browser history only when a prior same-origin entry exists)
+      const backLink = document.querySelector<HTMLAnchorElement>("[data-go-back]");
+      if (backLink && backLink.dataset.bound !== "true") {
+        backLink.dataset.bound = "true";
+        backLink.addEventListener("click", e => {
+          const routerIndex = typeof history.state?.index === "number" ? history.state.index : 0;
+          const sameOriginReferrer =
+            Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+          if (routerIndex > 0 || (history.length > 1 && sameOriginReferrer)) {
+            e.preventDefault();
+            history.back();
+          }
+        });
+      }
+
+      // Code block header bar + copy button (no overlap with code lines)
+      const article = document.getElementById("article");
+      const copyLabel = article?.dataset.copyLabel || "Copy";
+      const copiedLabel = article?.dataset.copiedLabel || "Copied";
+
+      document.querySelectorAll<HTMLPreElement>("#article pre.astro-code").forEach(pre => {
+        if (pre.dataset.copyBound === "true") return;
+        pre.dataset.copyBound = "true";
+
+        const wrapper = document.createElement("div");
+        wrapper.className =
+          "not-prose my-6 overflow-hidden rounded-xl border border-zinc-200/90 bg-slate-50 dark:border-zinc-800 dark:bg-[#111318]";
+        pre.parentNode?.insertBefore(wrapper, pre);
+
+        const lang = pre.getAttribute("data-language");
+        const header = document.createElement("div");
+        header.className =
+          "flex items-center justify-between border-b border-zinc-200/80 bg-zinc-100/70 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-900/70";
+
+        const badge = document.createElement("span");
+        badge.className = "font-mono text-xs font-medium text-zinc-500 dark:text-zinc-400";
+        badge.textContent = lang && lang !== "plaintext" && lang !== "text" ? lang : "code";
+        header.appendChild(badge);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "cursor-pointer rounded-md px-2 py-0.5 font-mono text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+        btn.textContent = copyLabel;
+
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = copiedLabel;
+            setTimeout(() => {
+              btn.textContent = copyLabel;
+            }, 1200);
+          } catch {
+            // clipboard permission denied
+          }
+        });
+
+        header.appendChild(btn);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+      });
+
+      // Fallback reading progress for browsers without CSS scroll-driven animations
+      if (!CSS.supports("animation-timeline", "scroll()")) {
+        const updateProgress = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          document.documentElement.style.setProperty("--scroll-progress", String(ratio));
+        };
+        updateProgress();
+        if (document.documentElement.dataset.progressBound !== "true") {
+          document.documentElement.dataset.progressBound = "true";
+          window.addEventListener("scroll", updateProgress, { passive: true });
+        }
+      }
+
+      // Initialize AdSense slots if present
+      const adSlots = document.querySelectorAll<HTMLElement>("ins.adsbygoogle:not([data-ad-pushed])");
+      if (adSlots.length > 0 && typeof window !== "undefined") {
+        const win = window as unknown as { adsbygoogle?: unknown[] };
+        if (!win.adsbygoogle) win.adsbygoogle = [];
+        const ads = win.adsbygoogle;
+        adSlots.forEach(slot => {
+          slot.dataset.adPushed = "true";
+          try {
+            ads.push({});
+          } catch {
+            // ignore adblock
+          }
+        });
+      }
+    }
+
+    initArticleInteractions();
+    document.addEventListener("astro:page-load", initArticleInteractions);
+  </script>
+</BaseLayout>

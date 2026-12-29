@@ -1,0 +1,112 @@
+---
+import type { Locale } from "@i18n/ui";
+import { t } from "@i18n/utils";
+import type { MarkdownHeading } from "astro";
+
+export interface Props {
+  headings: MarkdownHeading[];
+  lang: Locale;
+  collapseDepth?: number;
+}
+
+const { headings, lang, collapseDepth } = Astro.props;
+const minDepth = headings.length > 0 ? Math.min(...headings.map(h => h.depth)) : 2;
+const maxVisibleDepth = collapseDepth ? minDepth + collapseDepth : 6;
+const tocItems = headings.filter(h => h.depth >= minDepth && h.depth <= maxVisibleDepth);
+---
+
+{tocItems.length > 0 && (
+  <nav aria-label={t(lang, "onThisPage")} class="text-sm" data-toc>
+    <p class="mb-3 text-xs font-semibold tracking-wider text-zinc-400 uppercase dark:text-zinc-500">
+      {t(lang, "onThisPage")}
+    </p>
+    <ul class="max-h-[calc(100vh-14rem)] overflow-y-auto">
+      {tocItems.map(item => {
+        const indent = Math.max(0, item.depth - minDepth);
+        return (
+          <li>
+            <a
+              href={`#${item.slug}`}
+              data-toc-link={item.slug}
+              class:list={[
+                "block border-l-2 border-zinc-200 py-1.5 leading-snug text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-900 data-[active=true]:border-blue-600 data-[active=true]:font-medium data-[active=true]:text-blue-600 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100 dark:data-[active=true]:border-blue-400 dark:data-[active=true]:text-blue-400",
+                indent === 0 && "pl-3",
+                indent === 1 && "pl-6",
+                indent === 2 && "pl-9",
+                indent >= 3 && "pl-12",
+              ]}
+            >
+              {item.text}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+)}
+
+<script>
+  let tocScrollBound = false;
+  let tocRafId = 0;
+  let tocResizeObserver: ResizeObserver | null = null;
+
+  function updateActiveTocHeading() {
+    tocRafId = 0;
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
+    if (links.length === 0) return;
+
+    const pairs: { slug: string; el: HTMLElement; link: HTMLAnchorElement }[] = [];
+    for (const link of links) {
+      const slug = link.dataset.tocLink;
+      if (!slug) continue;
+      const el = document.getElementById(slug);
+      if (el) pairs.push({ slug, el, link });
+    }
+    if (pairs.length === 0) return;
+
+    // Pick the last heading whose top is above the activation line (120px from viewport top),
+    // or the final heading when scrolled to the bottom of the page.
+    const activationOffset = 120;
+    const atBottom =
+      window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    let activeSlug = pairs[0].slug;
+    if (atBottom) {
+      activeSlug = pairs[pairs.length - 1].slug;
+    } else {
+      for (const item of pairs) {
+        if (item.el.getBoundingClientRect().top <= activationOffset) {
+          activeSlug = item.slug;
+        } else {
+          break;
+        }
+      }
+    }
+
+    for (const item of pairs) {
+      item.link.dataset.active = item.slug === activeSlug ? "true" : "false";
+    }
+  }
+
+  function scheduleTocUpdate() {
+    if (tocRafId) return;
+    tocRafId = window.requestAnimationFrame(updateActiveTocHeading);
+  }
+
+  function initTocHighlight() {
+    updateActiveTocHeading();
+    tocResizeObserver?.disconnect();
+    const article = document.getElementById("article");
+    if (article && typeof ResizeObserver !== "undefined") {
+      tocResizeObserver = new ResizeObserver(scheduleTocUpdate);
+      tocResizeObserver.observe(article);
+    }
+    if (!tocScrollBound) {
+      tocScrollBound = true;
+      window.addEventListener("scroll", scheduleTocUpdate, { passive: true });
+      window.addEventListener("resize", scheduleTocUpdate, { passive: true });
+    }
+  }
+
+  initTocHighlight();
+  document.addEventListener("astro:page-load", initTocHighlight);
+</script>

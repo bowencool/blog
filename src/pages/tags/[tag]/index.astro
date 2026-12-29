@@ -1,29 +1,22 @@
 ---
-import TagPosts from "@layouts/TagPosts.astro";
-import getPagination from "@utils/getPagination";
-import getUniqueTags from "@utils/getUniqueTags";
-import i18next, { t, changeLanguage } from "i18next";
-import { getPostsByLang } from "@utils/getPosts";
+import { getPagination, getPostsByLang, getUniqueTags, type TagGroup } from "@utils/posts";
+import TagPostsView from "@views/TagPostsView.astro";
 
-changeLanguage("en");
+export interface Props {
+  tag: TagGroup;
+}
 
 export async function getStaticPaths() {
-    const posts = await getPostsByLang(i18next.language);
-    const tags = getUniqueTags(posts);
-    return tags.flatMap(tag => {
-        return {
-            params: { tag: tag.slug },
-            props: { tag },
-        };
-    });
+  const posts = await getPostsByLang("en");
+  const tags = getUniqueTags(posts);
+  return tags.map(tag => ({
+    params: { tag: tag.slug },
+    props: { tag },
+  }));
 }
+
 const { tag } = Astro.props;
-const postsByTag = tag.posts;
-const pagination = getPagination({
-    posts: postsByTag,
-    page: 1,
-    isIndex: true,
-});
+const pagination = getPagination({ posts: tag.posts, page: 1, isIndex: true });
 ---
 
-<TagPosts {...pagination} {tag} />
+<TagPostsView lang="en" tag={tag} {...pagination} />

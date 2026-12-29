@@ -1,35 +1,32 @@
 ---
-import { SOCIALS } from "@config";
-import LinkButton from "./LinkButton.astro";
 import socialIcons from "@assets/socialIcons";
+import { SOCIALS } from "@config";
 
 export interface Props {
-  centered?: boolean;
+  size?: "sm" | "md";
 }
 
-const { centered = false } = Astro.props;
+const { size = "md" } = Astro.props;
+const activeSocials = SOCIALS.filter(s => s.active);
 ---
 
-<div class={`social-icons ${centered ? "flex" : ""}`}>
-  {
-    SOCIALS.filter(social => social.active).map(social => (
-      <LinkButton
-        href={social.href}
-        className="link-button"
-        title={social.linkTitle}
-      >
-        <Fragment set:html={socialIcons[social.name]} />
-        <span class="sr-only">{social.linkTitle}</span>
-      </LinkButton>
-    ))
-  }
+<div class="flex flex-wrap items-center gap-1">
+  {activeSocials.map(social => (
+    <a
+      href={social.href}
+      target={social.href.startsWith("mailto:") ? undefined : "_blank"}
+      rel={social.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+      title={social.label}
+      aria-label={social.label}
+      class:list={[
+        "inline-flex items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
+        size === "sm" ? "h-8 w-8" : "h-9 w-9",
+      ]}
+    >
+      <span
+        class="[&>svg]:h-[18px] [&>svg]:w-[18px] [&>svg]:fill-current [&>svg.icon-tabler]:fill-none [&>svg.icon-tabler]:stroke-current [&>svg.icon-tabler]:stroke-[1.75]"
+        set:html={socialIcons[social.name]}
+      />
+    </a>
+  ))}
 </div>
-
-<style>
-  .social-icons {
-    @apply flex-wrap justify-center gap-1;
-  }
-  .link-button {
-    @apply p-2 hover:rotate-6 sm:p-1;
-  }
-</style>

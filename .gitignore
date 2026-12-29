@@ -1,7 +1,6 @@
 # build output
 dist/
 .output/
-src/pages/zh/**/*.astro
 
 # dependencies
 node_modules/
@@ -20,19 +19,9 @@ pnpm-debug.log*
 .DS_Store
 
 # ignore .astro directory
-.astro
+.astro/
 
-# ignore Jampack cache files
-.jampack/
-
-# yarn
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
-.pnp.*
-.vercel
+# vercel & local scripts
+.vercel/
 *.token
 scripts

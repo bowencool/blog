@@ -1,0 +1,27 @@
+---
+import { getPageNumbers, getPagination, getPostsByLang, getUniqueTags, type TagGroup } from "@utils/posts";
+import TagPostsView from "@views/TagPostsView.astro";
+
+export interface Props {
+  tag: TagGroup;
+}
+
+export async function getStaticPaths() {
+  const posts = await getPostsByLang("zh");
+  const tags = getUniqueTags(posts);
+  return tags.flatMap(tag =>
+    getPageNumbers(tag.posts.length)
+      .filter(page => page > 1)
+      .map(page => ({
+        params: { tag: tag.slug, page: String(page) },
+        props: { tag },
+      }))
+  );
+}
+
+const { page } = Astro.params;
+const { tag } = Astro.props;
+const pagination = getPagination({ posts: tag.posts, page });
+---
+
+<TagPostsView lang="zh" tag={tag} {...pagination} />
