@@ -67,7 +67,8 @@ const tocItems = headings.filter(h => h.depth >= minDepth && h.depth <= maxVisib
     // Pick the last heading whose top is above the activation line (120px from viewport top),
     // or the final heading when scrolled to the bottom of the page.
     const activationOffset = 120;
-    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const atBottom =
+      window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     let activeSlug = pairs[0].slug;
     if (atBottom) {
       activeSlug = pairs[pairs.length - 1].slug;
