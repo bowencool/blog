@@ -7,10 +7,9 @@ import { getPostPermalink, getPostsByLang, getSortedPosts, type BlogPost, type T
 function buildRssItems(posts: BlogPost[], lang: Locale) {
   return posts.map(post => {
     const permalink = getPostPermalink(post);
-    const ogImage =
-      typeof post.data.ogImage === "string"
-        ? post.data.ogImage
-        : (post.data.ogImage?.src ?? `${SITE.website}/posts/${permalink}.png`);
+    const rawOgImage =
+      typeof post.data.ogImage === "string" ? post.data.ogImage : (post.data.ogImage?.src ?? `/posts/${permalink}.png`);
+    const ogImage = new URL(rawOgImage, SITE.website).href;
     return {
       link: localizePath(`/posts/${permalink}`, lang),
       title: post.data.title,

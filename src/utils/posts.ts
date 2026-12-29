@@ -70,8 +70,9 @@ export function getSortedPosts(posts: BlogPost[]): BlogPost[] {
 }
 
 export function getUniqueTags(posts: BlogPost[]): TagGroup[] {
+  const publishedPosts = posts.filter(isPostPublished);
   const map = new Map<string, TagGroup>();
-  for (const post of posts) {
+  for (const post of publishedPosts) {
     for (const originalTagString of post.data.tags) {
       const slug = slugifyStr(originalTagString);
       const existing = map.get(slug);
@@ -92,6 +93,7 @@ export function getUniqueTags(posts: BlogPost[]): TagGroup[] {
   const tags = Array.from(map.values());
   for (const tag of tags) {
     tag.posts = getSortedPosts(tag.posts);
+    tag.count = tag.posts.length;
   }
   return tags.sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug));
 }

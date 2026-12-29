@@ -1,9 +1,16 @@
 import type { APIRoute } from "astro";
 import { generateOgImageForPost } from "@utils/og";
-import { getPostPermalink, getPostsByLang, type BlogPost } from "@utils/posts";
+import { getPostPermalink, getPostsByLang, isPostPublished, type BlogPost } from "@utils/posts";
 
 export async function getStaticPaths() {
-  const posts = (await getPostsByLang("en")).filter(({ data }) => !data.draft && !data.ogImage);
+  const [enPosts, zhPosts] = await Promise.all([getPostsByLang("en"), getPostsByLang("zh")]);
+  const zhNeedsGenerated = new Set(
+    zhPosts.filter(post => isPostPublished(post) && !post.data.ogImage).map(getPostPermalink)
+  );
+
+  const posts = enPosts.filter(
+    post => isPostPublished(post) && (!post.data.ogImage || zhNeedsGenerated.has(getPostPermalink(post)))
+  );
 
   return posts.map(post => ({
     params: { permalink: getPostPermalink(post) },
