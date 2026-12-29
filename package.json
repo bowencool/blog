@@ -13,8 +13,6 @@
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro sync && tsc --noEmit --runExternalCode",
-    "deploy": "vercel build && vercel deploy --prebuilt",
-    "deploy:prod": "vercel build --prod && vercel deploy --prod --prebuilt && git push",
     "prepare": "husky",
     "format:check": "biome check .",
     "format": "biome check --write .",
