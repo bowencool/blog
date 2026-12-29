@@ -18,9 +18,13 @@ export interface Props {
 const { lang, tag, currentPage, totalPages, paginatedPosts } = Astro.props;
 const tagLabel = tTag(lang, tag.slug, tag.originalTagString);
 const desc = t(lang, "tagsDescTemplate", { tag: tagLabel });
+const pageTitle =
+  currentPage > 1
+    ? `${t(lang, "tags")}: ${tagLabel} (${t(lang, "pageTemplate", { n: currentPage })})`
+    : `${t(lang, "tags")}: ${tagLabel}`;
 ---
 
-<PageLayout lang={lang} title={`${t(lang, "tags")}: ${tagLabel}`} description={desc} activeNav="tags">
+<PageLayout lang={lang} title={pageTitle} description={desc} activeNav="tags">
   <header class="mb-8 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/80">
     <div class="mb-3">
       <a

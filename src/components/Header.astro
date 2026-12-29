@@ -51,7 +51,7 @@ const navLinks = [
 
     <!-- Desktop nav + actions -->
     <div class="flex items-center gap-1 sm:gap-2">
-      <nav aria-label="Main navigation" class="hidden items-center gap-1 sm:flex">
+      <nav aria-label={t(lang, "mainNav")} class="hidden items-center gap-1 sm:flex">
         {navLinks.map(item => (
           <a
             href={item.href}
@@ -129,7 +129,7 @@ const navLinks = [
   <!-- Mobile dropdown nav -->
   <nav
     id="mobile-nav"
-    aria-label="Mobile navigation"
+    aria-label={t(lang, "mobileNav")}
     class="hidden border-t border-zinc-200/80 bg-white px-4 py-3 sm:hidden dark:border-zinc-800/80 dark:bg-zinc-950"
   >
     <ul class="flex flex-col gap-1">

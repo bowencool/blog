@@ -24,7 +24,7 @@ const Heading = headingTag;
 ---
 
 {variant === "card" ? (
-  <article class="group relative flex flex-col justify-between rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 transition-all hover:border-zinc-300 hover:bg-white hover:shadow-xs dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:hover:border-zinc-700 dark:hover:bg-zinc-900/80">
+  <article class="group relative flex flex-col justify-between rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-5 transition-all hover:border-zinc-300 hover:bg-white hover:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-blue-600/60 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:hover:border-zinc-700 dark:hover:bg-zinc-900/80 dark:has-focus-visible:ring-blue-400/60">
     <div>
       <div class="mb-2.5 flex flex-wrap items-center gap-2 font-mono text-xs text-zinc-500 dark:text-zinc-400">
         <time datetime={displayDate.toISOString()}>{formatDate(displayDate, lang)}</time>
@@ -40,7 +40,7 @@ const Heading = headingTag;
         transition:name={transitionName}
         class="text-base font-semibold tracking-tight text-zinc-900 transition-colors group-hover:text-blue-600 dark:text-zinc-100 dark:group-hover:text-blue-400"
       >
-        <a href={href} class="after:absolute after:inset-0 focus-visible:outline-none">
+        <a href={href} class="after:absolute after:inset-0 focus-visible:underline focus-visible:outline-none">
           {title}
         </a>
       </Heading>
