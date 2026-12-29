@@ -75,7 +75,7 @@ html {
 
 @supports (animation-timeline: scroll()) {
   .reading-progress {
-    animation: reading-progress-grow linear both;
+    animation: reading-progress-grow auto linear both;
     animation-timeline: scroll();
   }
 }
