@@ -7,7 +7,19 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!dist", "!.astro", "!.vercel", "!public", "!src/content/blog"]
+    "includes": [
+      "**",
+      "!dist",
+      "!.astro",
+      "!.vercel",
+      "!.vscode",
+      "!public",
+      "!src/content/blog",
+      "!**/*.md",
+      "!**/*.mdx",
+      "!.markdownlint.json",
+      "!giscus.json"
+    ]
   },
   "formatter": {
     "enabled": true,
