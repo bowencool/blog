@@ -252,16 +252,15 @@ const hasMermaid = /^ {0,3}```[ \t]*mermaid(?:[ \t].*)?$/m.test(post.body ?? "")
         window.addEventListener("scroll", syncBackToTop, { passive: true });
       }
 
-      // Go-back button (prefer browser history after internal ClientRouter navigation or same-origin referrer)
+      // Go-back button (prefer browser history only when a prior same-origin entry exists)
       const backLink = document.querySelector<HTMLAnchorElement>("[data-go-back]");
       if (backLink && backLink.dataset.bound !== "true") {
         backLink.dataset.bound = "true";
         backLink.addEventListener("click", e => {
-          const internalNavCount =
-            (window as unknown as { __blogInternalNavCount?: number }).__blogInternalNavCount ?? 0;
+          const routerIndex = typeof history.state?.index === "number" ? history.state.index : 0;
           const sameOriginReferrer =
             Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
-          if (history.length > 1 && (internalNavCount > 0 || sameOriginReferrer)) {
+          if (routerIndex > 0 || (history.length > 1 && sameOriginReferrer)) {
             e.preventDefault();
             history.back();
           }
