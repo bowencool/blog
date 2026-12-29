@@ -1,0 +1,21 @@
+---
+import PageLayout from "@layouts/PageLayout.astro";
+import PagefindSearch from "@components/PagefindSearch.astro";
+import type { Locale } from "@i18n/ui";
+import { t } from "@i18n/utils";
+
+export interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<PageLayout lang={lang} title={t(lang, "search")} description={t(lang, "searchDesc")} activeNav="search">
+  <header class="mb-8 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/80">
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">{t(lang, "search")}</h1>
+    <p class="mt-2 text-sm text-zinc-600 sm:text-base dark:text-zinc-400">{t(lang, "searchDesc")}</p>
+  </header>
+
+  <PagefindSearch lang={lang} />
+</PageLayout>

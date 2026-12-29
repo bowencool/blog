@@ -1,0 +1,80 @@
+---
+import PageLayout from "@layouts/PageLayout.astro";
+import PostCard from "@components/PostCard.astro";
+import Pagination from "@components/Pagination.astro";
+import { SITE } from "@config";
+import type { Locale } from "@i18n/ui";
+import { localizePath, t, tTag } from "@i18n/utils";
+import type { BlogPost, TagGroup } from "@utils/posts";
+
+export interface Props {
+  lang: Locale;
+  tag: TagGroup;
+  currentPage: number;
+  totalPages: number;
+  paginatedPosts: BlogPost[];
+}
+
+const { lang, tag, currentPage, totalPages, paginatedPosts } = Astro.props;
+const tagLabel = tTag(lang, tag.slug, tag.originalTagString);
+const desc = t(lang, "tagsDescTemplate", { tag: tagLabel });
+---
+
+<PageLayout lang={lang} title={`${t(lang, "tags")}: ${tagLabel}`} description={desc} activeNav="tags">
+  <header class="mb-8 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/80">
+    <div class="mb-3">
+      <a
+        href={localizePath("/tags", lang)}
+        class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+      >
+        <svg
+          class="h-3.5 w-3.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+        <span>{t(lang, "tags")}</span>
+      </a>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">#{tagLabel}</h1>
+      <span class="rounded-lg bg-zinc-100 px-2.5 py-0.5 font-mono text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+        {tag.count}
+      </span>
+      {SITE.tagRssable(tag) && (
+        <a
+          href={localizePath(`/tags/${tag.slug}/rss.xml`, lang)}
+          target="_blank"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:border-orange-300 hover:text-orange-600 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-orange-800 dark:hover:text-orange-400"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1Z" />
+          </svg>
+          <span>RSS</span>
+        </a>
+      )}
+    </div>
+    <p class="mt-2 text-sm text-zinc-600 sm:text-base dark:text-zinc-400">{desc}</p>
+  </header>
+
+  <div class="divide-y divide-zinc-200/80 dark:divide-zinc-800/80">
+    {paginatedPosts.map(post => (
+      <PostCard post={post} lang={lang} variant="list" headingTag="h2" />
+    ))}
+  </div>
+
+  <Pagination
+    lang={lang}
+    currentPage={currentPage}
+    totalPages={totalPages}
+    prevUrl={localizePath(currentPage - 1 === 1 ? `/tags/${tag.slug}` : `/tags/${tag.slug}/${currentPage - 1}`, lang)}
+    nextUrl={localizePath(`/tags/${tag.slug}/${currentPage + 1}`, lang)}
+  />
+</PageLayout>

@@ -1,58 +1,101 @@
 ---
-import LinkButton from "./LinkButton.astro";
-import { t } from "i18next";
+import type { Locale } from "@i18n/ui";
+import { t } from "@i18n/utils";
 
 export interface Props {
+  lang: Locale;
   currentPage: number;
   totalPages: number;
   prevUrl: string;
   nextUrl: string;
 }
 
-const { currentPage, totalPages, prevUrl, nextUrl } = Astro.props;
-
-const prev = currentPage > 1 ? "" : "disabled";
-const next = currentPage < totalPages ? "" : "disabled";
+const { lang, currentPage, totalPages, prevUrl, nextUrl } = Astro.props;
+const hasPrev = currentPage > 1;
+const hasNext = currentPage < totalPages;
 ---
 
-{
-  totalPages > 1 && (
-    <nav class="pagination-wrapper" aria-label="Pagination">
-      <LinkButton
-        disabled={prev === "disabled"}
+{totalPages > 1 && (
+  <nav
+    aria-label="Pagination"
+    class="mt-10 flex items-center justify-between border-t border-zinc-200/80 pt-6 text-sm dark:border-zinc-800/80"
+  >
+    {hasPrev ? (
+      <a
         href={prevUrl}
-        className={`mr-4 select-none ${prev}`}
-        ariaLabel="Previous"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3.5 py-2 font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" class={`${prev}-svg`}>
-          <path d="M12.707 17.293 8.414 13H18v-2H8.414l4.293-4.293-1.414-1.414L4.586 12l6.707 6.707z" />
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6" />
         </svg>
-        {t("prev")}
-      </LinkButton>
-      {currentPage} / {totalPages}
-      <LinkButton
-        disabled={next === "disabled"}
-        href={nextUrl}
-        className={`ml-4 select-none ${next}`}
-        ariaLabel="Next"
-      >
-        {t("next")}
-        <svg xmlns="http://www.w3.org/2000/svg" class={`${next}-svg`}>
-          <path d="m11.293 17.293 1.414 1.414L19.414 12l-6.707-6.707-1.414 1.414L15.586 11H6v2h9.586z" />
+        <span>{t(lang, "prev")}</span>
+      </a>
+    ) : (
+      <span class="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-zinc-100 px-3.5 py-2 font-medium text-zinc-300 dark:border-zinc-900 dark:text-zinc-700">
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6" />
         </svg>
-      </LinkButton>
-    </nav>
-  )
-}
+        <span>{t(lang, "prev")}</span>
+      </span>
+    )}
 
-<style>
-  .pagination-wrapper {
-    @apply mb-8 mt-auto flex justify-center;
-  }
-  .disabled {
-    @apply pointer-events-none select-none opacity-50 hover:text-skin-base group-hover:fill-skin-base;
-  }
-  .disabled-svg {
-    @apply group-hover:!fill-skin-base;
-  }
-</style>
+    <span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+      {currentPage} / {totalPages}
+    </span>
+
+    {hasNext ? (
+      <a
+        href={nextUrl}
+        class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3.5 py-2 font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white"
+      >
+        <span>{t(lang, "next")}</span>
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </a>
+    ) : (
+      <span class="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-zinc-100 px-3.5 py-2 font-medium text-zinc-300 dark:border-zinc-900 dark:text-zinc-700">
+        <span>{t(lang, "next")}</span>
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </span>
+    )}
+  </nav>
+)}

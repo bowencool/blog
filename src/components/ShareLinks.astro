@@ -1,67 +1,131 @@
 ---
-import LinkButton from "./LinkButton.astro";
 import socialIcons from "@assets/socialIcons";
-import { t } from "i18next";
+import type { Locale } from "@i18n/ui";
+import { t } from "@i18n/utils";
 
-const URL = Astro.url;
+export interface Props {
+  lang: Locale;
+  url: string;
+  title: string;
+}
+
+const { lang, url, title } = Astro.props;
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
 
 const shareLinks = [
   {
-    name: "WhatsApp",
-    href: "https://wa.me/?text=",
-    linkTitle: `Share this post via WhatsApp`,
+    name: "Twitter" as const,
+    href: `https://x.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+    label: "X",
   },
   {
-    name: "Facebook",
-    href: "https://www.facebook.com/sharer.php?u=",
-    linkTitle: `Share this post on Facebook`,
+    name: "Telegram" as const,
+    href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`,
+    label: "Telegram",
   },
   {
-    name: "Twitter",
-    href: "https://twitter.com/intent/tweet?url=",
-    linkTitle: `Tweet this post`,
+    name: "Mail" as const,
+    href: `mailto:?subject=${encodedTitle}&body=${encodedUrl}`,
+    label: "Email",
   },
-  {
-    name: "Telegram",
-    href: "https://t.me/share/url?url=",
-    linkTitle: `Share this post via Telegram`,
-  },
-  {
-    name: "Pinterest",
-    href: "https://pinterest.com/pin/create/button/?url=",
-    linkTitle: `Share this post on Pinterest`,
-  },
-  {
-    name: "Mail",
-    href: "mailto:?subject=See%20this%20post&body=",
-    linkTitle: `Share this post via email`,
-  },
-] as const;
+];
 ---
 
-<div class={`social-icons`}>
-  <span class="italic">{t("shareOn")}:</span>
-  <div class="text-center">
-    {
-      shareLinks.map(social => (
-        <LinkButton
-          href={`${social.href + URL}`}
-          className="link-button"
-          title={social.linkTitle}
-        >
-          <Fragment set:html={socialIcons[social.name]} />
-          <span class="sr-only">{social.linkTitle}</span>
-        </LinkButton>
-      ))
-    }
+<div class="flex flex-wrap items-center gap-3">
+  <span class="text-xs font-medium tracking-wider text-zinc-400 uppercase dark:text-zinc-500">
+    {t(lang, "shareOn")}
+  </span>
+  <div class="flex items-center gap-1">
+    <button
+      type="button"
+      data-copy-link
+      data-url={url}
+      data-label={t(lang, "copyLink")}
+      data-copied-label={t(lang, "linkCopied")}
+      title={t(lang, "copyLink")}
+      aria-label={t(lang, "copyLink")}
+      class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+    >
+      <svg
+        data-icon-link
+        class="h-4 w-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+      </svg>
+      <svg
+        data-icon-check
+        class="hidden h-4 w-4 text-emerald-600 dark:text-emerald-400"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 6 9 17l-5-5"></path>
+      </svg>
+      <span data-copy-text>{t(lang, "copyLink")}</span>
+    </button>
+
+    <div class="mx-1 h-4 w-px bg-zinc-200 dark:bg-zinc-800"></div>
+
+    {shareLinks.map(item => (
+      <a
+        href={item.href}
+        target={item.href.startsWith("mailto:") ? undefined : "_blank"}
+        rel={item.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+        title={item.label}
+        aria-label={item.label}
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+      >
+        <span
+          class="[&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.75]"
+          set:html={socialIcons[item.name]}
+        />
+      </a>
+    ))}
   </div>
 </div>
 
-<style>
-  .social-icons {
-    @apply flex flex-col flex-wrap items-center justify-center gap-1 sm:items-start;
+<script>
+  function bindCopyLink() {
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-link]").forEach(btn => {
+      if (btn.dataset.bound === "true") return;
+      btn.dataset.bound = "true";
+      btn.addEventListener("click", async () => {
+        const url = btn.dataset.url || window.location.href;
+        const label = btn.dataset.label || "Copy link";
+        const copiedLabel = btn.dataset.copiedLabel || "Link copied";
+        const linkIcon = btn.querySelector("[data-icon-link]");
+        const checkIcon = btn.querySelector("[data-icon-check]");
+        const textEl = btn.querySelector("[data-copy-text]");
+        try {
+          await navigator.clipboard.writeText(url);
+          linkIcon?.classList.add("hidden");
+          checkIcon?.classList.remove("hidden");
+          if (textEl) textEl.textContent = copiedLabel;
+          setTimeout(() => {
+            linkIcon?.classList.remove("hidden");
+            checkIcon?.classList.add("hidden");
+            if (textEl) textEl.textContent = label;
+          }, 1500);
+        } catch {
+          // clipboard permission denied
+        }
+      });
+    });
   }
-  .link-button {
-    @apply scale-90 p-2 hover:rotate-6 sm:p-1;
-  }
-</style>
+
+  bindCopyLink();
+  document.addEventListener("astro:page-load", bindCopyLink);
+</script>

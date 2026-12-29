@@ -1,0 +1,20 @@
+---
+import BaseLayout, { type Props as BaseProps } from "./BaseLayout.astro";
+import Header from "@components/Header.astro";
+import Footer from "@components/Footer.astro";
+
+export interface Props extends BaseProps {
+  activeNav?: "posts" | "tags" | "about" | "search";
+}
+
+const { activeNav, ...baseProps } = Astro.props;
+---
+
+<BaseLayout {...baseProps}>
+  <slot name="head" slot="head" />
+  <Header lang={baseProps.lang} activeNav={activeNav} />
+  <main id="main-content" class="mx-auto w-full max-w-5xl flex-1 px-4 pt-10 pb-16 sm:px-6 sm:pt-14">
+    <slot />
+  </main>
+  <Footer lang={baseProps.lang} />
+</BaseLayout>

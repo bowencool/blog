@@ -1,16 +1,19 @@
 import type socialIcons from "@assets/socialIcons";
 
-export type Site = {
-  ogImage?: string;
-  lightAndDarkMode: boolean;
+export interface Site {
+  website: string;
+  author: string;
+  ogImage: string;
   postPerPage: number;
   scheduledPostMargin: number;
   tagRssable: (tag: { count: number }) => boolean;
-};
+}
 
-export type SocialObjects = {
-  name: keyof typeof socialIcons;
+export type SocialIconName = keyof typeof socialIcons;
+
+export interface SocialItem {
+  name: SocialIconName;
   href: string;
+  label: string;
   active: boolean;
-  linkTitle: string;
-}[];
+}

@@ -1,72 +1,76 @@
 import { defineConfig } from "astro/config";
-import tailwind from "@astrojs/tailwind";
-import react from "@astrojs/react";
-import astroI18next from "astro-i18next";
-import sitemap from "@astrojs/sitemap";
-import { h } from "hastscript";
-import { codeInspectorPlugin } from "code-inspector-plugin";
-import rehypeExternalLinks from "rehype-external-links";
-import rehypeMermaid from "rehype-mermaid";
-import { rehypeHeadingIds } from "@astrojs/markdown-remark";
-import rehypeShikiji from "rehype-shikiji";
-import rehypeAutolinkHeadings from "rehype-autolink-headings";
-
 import mdx from "@astrojs/mdx";
+import react from "@astrojs/react";
+import sitemap from "@astrojs/sitemap";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
+import tailwindcss from "@tailwindcss/vite";
+import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import rehypeExternalLinks from "rehype-external-links";
+import { h } from "hastscript";
+import { rehypeMermaidClient } from "./src/utils/rehypeMermaid";
 
-// https://astro.build/config
 export default defineConfig({
   site: "https://blog.bowen.cool",
   server: {
     host: "0.0.0.0",
   },
-  // i18n: {
-  //   defaultLocale: "en",
-  //   locales: ["en", "zh"],
-  // },
-  integrations: [
-    tailwind({
-      applyBaseStyles: false,
-    }),
-    react(),
-    astroI18next(),
-    sitemap(),
-    mdx(),
-  ],
+  i18n: {
+    defaultLocale: "en",
+    locales: ["en", "zh"],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
+  integrations: [react(), sitemap(), mdx()],
   markdown: {
-    syntaxHighlight: false,
-    rehypePlugins: [
-      rehypeHeadingIds,
-      [
-        rehypeAutolinkHeadings,
-        {
-          content: () => h("span.iconfont.icon-link", { ariaHidden: "true" }),
-          properties: {
-            className: ["anchor"],
-            ariaLabel: "Anchor",
-            ariaHidden: "true",
-            tabIndex: -1,
+    shikiConfig: {
+      themes: {
+        light: "github-light",
+        dark: "github-dark-default",
+      },
+      defaultColor: false,
+      wrap: false,
+    },
+    processor: unified({
+      rehypePlugins: [
+        rehypeHeadingIds,
+        [
+          rehypeAutolinkHeadings,
+          {
+            behavior: "append",
+            properties: {
+              className: [
+                "heading-anchor",
+                "ml-2",
+                "no-underline",
+                "text-zinc-400",
+                "opacity-0",
+                "transition-opacity",
+                "hover:text-blue-600",
+                "dark:text-zinc-500",
+                "dark:hover:text-blue-400",
+              ],
+              ariaLabel: "Link to section",
+              tabIndex: -1,
+            },
+            content: () => h("span", { ariaHidden: "true" }, "#"),
           },
-        },
+        ],
+        [rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }],
+        rehypeMermaidClient,
       ],
-      [rehypeExternalLinks, { target: "_blank", rel: ["noopener"] }],
-      [rehypeMermaid, { dark: true, strategy: "img-svg" }],
-      [
-        rehypeShikiji,
-        {
-          themes: {
-            light: "github-light",
-            dark: "github-dark",
-          },
-          wrap: true,
-        },
-      ],
-    ],
+    }),
   },
   vite: {
+    plugins: [tailwindcss()],
+    server: {
+      allowedHosts: ["blog-local.bowen.cool"],
+    },
+    preview: {
+      allowedHosts: ["blog-local.bowen.cool"],
+    },
     optimizeDeps: {
       exclude: ["@resvg/resvg-js"],
     },
-    plugins: [codeInspectorPlugin({ bundler: "vite" })],
   },
-  scopedStyleStrategy: "where",
 });

@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { SITE } from "@config";
 
 const robots = `
 User-agent: Googlebot
@@ -7,7 +8,7 @@ Disallow: /nogooglebot/
 User-agent: *
 Allow: /
 
-Sitemap: ${import.meta.env.SITE}/sitemap-index.xml
+Sitemap: ${SITE.website}/sitemap-index.xml
 `.trim();
 
 export const GET: APIRoute = () =>

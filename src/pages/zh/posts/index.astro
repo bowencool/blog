@@ -1,0 +1,9 @@
+---
+import PostsView from "@views/PostsView.astro";
+import { getPagination, getPostsByLang, getSortedPosts } from "@utils/posts";
+
+const posts = getSortedPosts(await getPostsByLang("zh"));
+const pagination = getPagination({ posts, page: 1, isIndex: true });
+---
+
+<PostsView lang="zh" {...pagination} />

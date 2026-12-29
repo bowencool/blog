@@ -1,0 +1,137 @@
+---
+import type { Locale } from "@i18n/ui";
+import { t } from "@i18n/utils";
+
+export interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-label-system={t(lang, "themeSystem")}
+  data-label-light={t(lang, "themeLight")}
+  data-label-dark={t(lang, "themeDark")}
+  data-label-prefix={t(lang, "switchTheme")}
+  aria-label={t(lang, "switchTheme")}
+  title={t(lang, "switchTheme")}
+  class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100"
+>
+  <!-- Monitor icon (system) -->
+  <svg
+    class="hidden h-4 w-4 [[data-theme-pref=system]_&]:block"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+    <line x1="8" x2="16" y1="21" y2="21"></line>
+    <line x1="12" x2="12" y1="17" y2="21"></line>
+  </svg>
+  <!-- Sun icon (light) -->
+  <svg
+    class="hidden h-4 w-4 [[data-theme-pref=light]_&]:block"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+  <!-- Moon icon (dark) -->
+  <svg
+    class="hidden h-4 w-4 [[data-theme-pref=dark]_&]:block"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+</button>
+
+<script>
+  type ThemePref = "system" | "light" | "dark";
+  const CYCLE: readonly ThemePref[] = ["system", "light", "dark"];
+
+  function getPreference(): ThemePref {
+    const saved = localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark" || saved === "system") return saved;
+    return "system";
+  }
+
+  function resolveIsDark(pref: ThemePref): boolean {
+    return pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+
+  function syncThemeDependents(isDark: boolean) {
+    const iframe = document.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+    if (iframe?.contentWindow) {
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: isDark ? "dark" : "light" } } },
+        "https://giscus.app"
+      );
+    }
+    window.dispatchEvent(new CustomEvent("theme-change", { detail: { isDark } }));
+  }
+
+  function updateButtonLabels(pref: ThemePref) {
+    document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach(btn => {
+      const prefix = btn.dataset.labelPrefix || "Theme";
+      const labelMap: Record<ThemePref, string> = {
+        system: btn.dataset.labelSystem || "System",
+        light: btn.dataset.labelLight || "Light",
+        dark: btn.dataset.labelDark || "Dark",
+      };
+      const text = `${prefix}: ${labelMap[pref]}`;
+      btn.title = text;
+      btn.setAttribute("aria-label", text);
+    });
+  }
+
+  function bindThemeToggle() {
+    updateButtonLabels(getPreference());
+    document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach(btn => {
+      if (btn.dataset.bound === "true") return;
+      btn.dataset.bound = "true";
+      btn.addEventListener("click", () => {
+        const current = getPreference();
+        const next = CYCLE[(CYCLE.indexOf(current) + 1) % CYCLE.length];
+        if (next === "system") {
+          localStorage.removeItem("theme");
+        } else {
+          localStorage.setItem("theme", next);
+        }
+        const isDark = resolveIsDark(next);
+        document.documentElement.classList.toggle("dark", isDark);
+        document.documentElement.dataset.themePref = next;
+        updateButtonLabels(next);
+        syncThemeDependents(isDark);
+      });
+    });
+  }
+
+  bindThemeToggle();
+  document.addEventListener("astro:page-load", bindThemeToggle);
+</script>

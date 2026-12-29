@@ -1,0 +1,82 @@
+---
+import PageLayout from "@layouts/PageLayout.astro";
+import Socials from "@components/Socials.astro";
+import type { Locale } from "@i18n/ui";
+import { t } from "@i18n/utils";
+
+export interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<PageLayout lang={lang} title={t(lang, "about")} activeNav="about">
+  <header class="mb-8 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/80">
+    <h1 class="text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">{t(lang, "about")}</h1>
+  </header>
+
+  <article class="prose prose-zinc dark:prose-invert max-w-none">
+    {lang === "zh" ? (
+      <>
+        <h2>你好 👋，我是 Bowen</h2>
+        <ul>
+          <li>🦄 我是一名全栈工程师，专精于前端开发。</li>
+          <li>💻 我的编程语言：JavaScript / TypeScript、Go 和 Dart。</li>
+          <li>
+            📫 您可以通过以下电子邮件地址与我联系：
+            <ul>
+              <li>
+                <a href="mailto:root@bowen.cool">root@bowen.cool</a> 用于技术交流。
+              </li>
+              <li>
+                <a href="mailto:biz@bowen.cool">biz@bowen.cool</a> 用于业务或工作相关事宜。
+              </li>
+            </ul>
+          </li>
+          <li>
+            🔗 您也可以在{" "}
+            <a href="https://github.com/bowencool" target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>{" "}
+            上关注我。
+          </li>
+        </ul>
+      </>
+    ) : (
+      <>
+        <h2>Hi there 👋, I&apos;m Bowen</h2>
+        <ul>
+          <li>🦄 I am a Full-Stack Engineer with a strong focus on Front-End development.</li>
+          <li>💻 My programming languages: JavaScript / TypeScript, Go, and Dart.</li>
+          <li>
+            📫 You can contact me through the following email addresses:
+            <ul>
+              <li>
+                <a href="mailto:root@bowen.cool">root@bowen.cool</a> for technical communications.
+              </li>
+              <li>
+                <a href="mailto:biz@bowen.cool">biz@bowen.cool</a> for business or job-related matters.
+              </li>
+            </ul>
+          </li>
+          <li>
+            🔗 You can also follow me on{" "}
+            <a href="https://github.com/bowencool" target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            .
+          </li>
+        </ul>
+      </>
+    )}
+  </article>
+
+  <div class="mt-8">
+    <Socials />
+  </div>
+
+  <div class="mt-10 flex justify-center">
+    <img src="/assets/dev.svg" class="w-full max-w-sm opacity-90" alt="coding dev illustration" />
+  </div>
+</PageLayout>

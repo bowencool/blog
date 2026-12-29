@@ -1,0 +1,41 @@
+---
+import PostLayout from "@layouts/PostLayout.astro";
+import PostsView from "@views/PostsView.astro";
+import {
+  getPageNumbers,
+  getPagination,
+  getPostPermalink,
+  getPostsByLang,
+  getSortedPosts,
+  type BlogPost,
+} from "@utils/posts";
+
+export interface Props {
+  post?: BlogPost;
+}
+
+export async function getStaticPaths() {
+  const posts = getSortedPosts(await getPostsByLang("zh"));
+
+  const postPaths = posts.map(post => ({
+    params: { permalink: getPostPermalink(post) },
+    props: { post },
+  }));
+
+  const pagePaths = getPageNumbers(posts.length)
+    .filter(page => page > 1)
+    .map(page => ({
+      params: { permalink: String(page) },
+      props: { post: undefined },
+    }));
+
+  return [...postPaths, ...pagePaths];
+}
+
+const { permalink } = Astro.params;
+const { post } = Astro.props;
+const sortedPosts = post ? [] : getSortedPosts(await getPostsByLang("zh"));
+const pagination = post ? null : getPagination({ posts: sortedPosts, page: permalink });
+---
+
+{post ? <PostLayout post={post} lang="zh" /> : <PostsView lang="zh" {...pagination!} />}

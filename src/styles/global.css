@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-y: scroll;
+}
+
+/* Shiki dual-theme switching */
+.astro-code {
+  color: var(--shiki-light);
+  background-color: #f8fafc !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 1rem 1.25rem !important;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+
+.astro-code span {
+  color: var(--shiki-light);
+}
+
+.dark .astro-code {
+  color: var(--shiki-dark);
+  background-color: #111318 !important;
+}
+
+.dark .astro-code span {
+  color: var(--shiki-dark);
+}
+
+.astro-code code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Heading anchor hover reveal */
+.prose :is(h1, h2, h3, h4, h5, h6):hover .heading-anchor,
+.prose :is(h1, h2, h3, h4, h5, h6) .heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* Remove decorative quotes added by typography plugin */
+.prose :where(code):not(:where(pre *, .not-prose, .not-prose *))::before,
+.prose :where(code):not(:where(pre *, .not-prose, .not-prose *))::after,
+.prose :where(blockquote p:first-of-type):not(:where(.not-prose, .not-prose *))::before,
+.prose :where(blockquote p:last-of-type):not(:where(.not-prose, .not-prose *))::after {
+  content: none;
+}
+
+/* Native scroll-driven reading progress bar with JS fallback */
+.reading-progress {
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
+}
+
+@supports (animation-timeline: scroll()) {
+  .reading-progress {
+    animation: reading-progress-grow linear both;
+    animation-timeline: scroll();
+  }
+}
+
+@keyframes reading-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Pagefind UI theme tokens */
+:root {
+  --pagefind-ui-scale: 0.92;
+  --pagefind-ui-primary: #2563eb;
+  --pagefind-ui-text: #18181b;
+  --pagefind-ui-background: #ffffff;
+  --pagefind-ui-border: #e4e4e7;
+  --pagefind-ui-tag: #f4f4f5;
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 0.75rem;
+  --pagefind-ui-font: var(--font-sans);
+}
+
+.dark {
+  --pagefind-ui-primary: #60a5fa;
+  --pagefind-ui-text: #f4f4f5;
+  --pagefind-ui-background: #09090b;
+  --pagefind-ui-border: #27272a;
+  --pagefind-ui-tag: #18181b;
+}
