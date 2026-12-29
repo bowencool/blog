@@ -41,7 +41,7 @@ export async function getPostsByLang(lang: Locale): Promise<BlogPost[]> {
   const byPermalink = new Map<string, BlogPost[]>();
 
   for (const post of allPosts) {
-    if (post.data.draft) continue;
+    if (!isPostPublished(post)) continue;
     const key = getPostPermalink(post);
     const list = byPermalink.get(key);
     if (list) {
