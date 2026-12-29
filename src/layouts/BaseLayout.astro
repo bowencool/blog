@@ -104,7 +104,11 @@ const socialImageURL = new URL(ogImage || "og.png", Astro.url.origin).href;
           doc.documentElement.dataset.themePref = pref;
         };
         applyTheme(document);
-        document.addEventListener("astro:before-swap", e => applyTheme(e.newDocument));
+        window.__blogInternalNavCount = window.__blogInternalNavCount || 0;
+        document.addEventListener("astro:before-swap", e => {
+          window.__blogInternalNavCount += 1;
+          applyTheme(e.newDocument);
+        });
         window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
           if (getPreference() === "system") {
             applyTheme(document);

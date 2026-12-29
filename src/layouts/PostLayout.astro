@@ -41,7 +41,7 @@ const showLangFallbackBadge = postLang !== lang;
 const ogImageUrl = typeof ogImage === "string" ? ogImage : ogImage?.src;
 const ogUrl = new URL(ogImageUrl ?? `/posts/${permalink}.png`, Astro.url.origin).href;
 const fullUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
-const hasMermaid = post.body?.includes("```mermaid") ?? false;
+const hasMermaid = /^ {0,3}```[ \t]*mermaid(?:[ \t].*)?$/m.test(post.body ?? "");
 ---
 
 <BaseLayout
@@ -90,90 +90,95 @@ const hasMermaid = post.body?.includes("```mermaid") ?? false;
           </a>
         </div>
 
-        <!-- Article Header -->
-        <header class="mb-10 border-b border-zinc-200/80 pb-8 dark:border-zinc-800/80">
-          <div class="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-            <time datetime={pubDatetime.toISOString()}>
-              {t(lang, "publishedAt")} {formatDate(pubDatetime, lang)}
-            </time>
-            {modDatetime && (
-              <>
-                <span class="text-zinc-300 dark:text-zinc-700">·</span>
-                <time datetime={modDatetime.toISOString()}>
-                  {t(lang, "updatedAt")} {formatDate(modDatetime, lang)}
-                </time>
-              </>
-            )}
-            <span class="text-zinc-300 dark:text-zinc-700">·</span>
-            <span>{t(lang, "readingTimeTemplate", { min: readingMinutes })}</span>
-            {showLangFallbackBadge && (
-              <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                {postLang === "zh" ? t(lang, "zhOnlyBadge") : t(lang, "enOnlyBadge")}
-              </span>
-            )}
-          </div>
-
-          <h1
-            transition:name={transitionName}
-            data-pagefind-meta="title"
-            class="text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-white"
-          >
-            {title}
-          </h1>
-
-          {description && (
-            <p class="mt-4 text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">{description}</p>
-          )}
-
-          {tags.length > 0 && (
-            <div class="mt-5 flex flex-wrap gap-2">
-              {tags.map(tag => {
-                const slug = slugifyStr(tag);
-                return (
-                  <a
-                    href={localizePath(`/tags/${slug}`, lang)}
-                    class="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-600 transition-colors hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-blue-800 dark:hover:bg-blue-950/50 dark:hover:text-blue-300"
-                  >
-                    #{tTag(lang, slug, tag)}
-                  </a>
-                );
-              })}
-            </div>
-          )}
-        </header>
-
-        <!-- Article Body + Sticky Back-to-Top -->
-        <div>
-          <article
-            id="article"
-            data-pagefind-body
-            data-copy-label={t(lang, "copy")}
-            data-copied-label={t(lang, "copied")}
-            class="prose prose-zinc dark:prose-invert max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:font-medium prose-a:text-blue-600 prose-a:underline-offset-4 prose-a:decoration-blue-600/40 hover:prose-a:decoration-blue-600 dark:prose-a:text-blue-400 dark:prose-a:decoration-blue-400/40 dark:hover:prose-a:decoration-blue-400 prose-blockquote:border-l-blue-500 prose-blockquote:font-normal prose-blockquote:text-zinc-600 dark:prose-blockquote:text-zinc-400 prose-code:rounded prose-code:bg-zinc-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.875em] prose-code:font-normal prose-code:text-zinc-800 dark:prose-code:bg-zinc-800/80 dark:prose-code:text-zinc-200 prose-pre:bg-transparent prose-pre:p-0 prose-img:mx-auto prose-img:rounded-xl prose-img:border prose-img:border-zinc-200 dark:prose-img:border-zinc-800 prose-hr:border-zinc-200 dark:prose-hr:border-zinc-800"
-          >
-            <Content />
-          </article>
-
-          <div class="pointer-events-none sticky bottom-6 z-30 mt-8 flex justify-end">
-            <button
-              type="button"
-              data-back-to-top
-              class="pointer-events-none inline-flex translate-y-2 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-white/90 px-3.5 py-2 text-xs font-medium text-zinc-600 opacity-0 shadow-sm backdrop-blur-md transition-all duration-200 hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 data-[visible=true]:pointer-events-auto data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white"
+        <!-- Indexed Article Region (Header + Body for Pagefind) -->
+        <div data-pagefind-body>
+          <!-- Article Header -->
+          <header class="mb-10 border-b border-zinc-200/80 pb-8 dark:border-zinc-800/80">
+            <div
+              data-pagefind-ignore
+              class="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-zinc-500 dark:text-zinc-400"
             >
-              <svg
-                class="h-3.5 w-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+              <time datetime={pubDatetime.toISOString()}>
+                {t(lang, "publishedAt")} {formatDate(pubDatetime, lang)}
+              </time>
+              {modDatetime && (
+                <>
+                  <span class="text-zinc-300 dark:text-zinc-700">·</span>
+                  <time datetime={modDatetime.toISOString()}>
+                    {t(lang, "updatedAt")} {formatDate(modDatetime, lang)}
+                  </time>
+                </>
+              )}
+              <span class="text-zinc-300 dark:text-zinc-700">·</span>
+              <span>{t(lang, "readingTimeTemplate", { min: readingMinutes })}</span>
+              {showLangFallbackBadge && (
+                <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                  {postLang === "zh" ? t(lang, "zhOnlyBadge") : t(lang, "enOnlyBadge")}
+                </span>
+              )}
+            </div>
+
+            <h1
+              transition:name={transitionName}
+              data-pagefind-meta="title"
+              class="text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-white"
+            >
+              {title}
+            </h1>
+
+            {description && (
+              <p class="mt-4 text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">{description}</p>
+            )}
+
+            {tags.length > 0 && (
+              <div class="mt-5 flex flex-wrap gap-2">
+                {tags.map(tag => {
+                  const slug = slugifyStr(tag);
+                  return (
+                    <a
+                      href={localizePath(`/tags/${slug}`, lang)}
+                      class="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-600 transition-colors hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-blue-800 dark:hover:bg-blue-950/50 dark:hover:text-blue-300"
+                    >
+                      #{tTag(lang, slug, tag)}
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </header>
+
+          <!-- Article Body + Sticky Back-to-Top -->
+          <div>
+            <article
+              id="article"
+              data-copy-label={t(lang, "copy")}
+              data-copied-label={t(lang, "copied")}
+              class="prose prose-zinc dark:prose-invert max-w-none prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:tracking-tight prose-a:font-medium prose-a:text-blue-600 prose-a:underline-offset-4 prose-a:decoration-blue-600/40 hover:prose-a:decoration-blue-600 dark:prose-a:text-blue-400 dark:prose-a:decoration-blue-400/40 dark:hover:prose-a:decoration-blue-400 prose-blockquote:border-l-blue-500 prose-blockquote:font-normal prose-blockquote:text-zinc-600 dark:prose-blockquote:text-zinc-400 prose-code:rounded prose-code:bg-zinc-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.875em] prose-code:font-normal prose-code:text-zinc-800 dark:prose-code:bg-zinc-800/80 dark:prose-code:text-zinc-200 prose-pre:bg-transparent prose-pre:p-0 prose-img:mx-auto prose-img:rounded-xl prose-img:border prose-img:border-zinc-200 dark:prose-img:border-zinc-800 prose-hr:border-zinc-200 dark:prose-hr:border-zinc-800"
+            >
+              <Content />
+            </article>
+
+            <div data-pagefind-ignore class="pointer-events-none sticky bottom-6 z-30 mt-8 flex justify-end">
+              <button
+                type="button"
+                data-back-to-top
+                class="pointer-events-none inline-flex translate-y-2 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-white/90 px-3.5 py-2 text-xs font-medium text-zinc-600 opacity-0 shadow-sm backdrop-blur-md transition-all duration-200 hover:border-zinc-300 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 data-[visible=true]:pointer-events-auto data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white"
               >
-                <path d="m18 15-6-6-6 6"></path>
-              </svg>
-              <span>{t(lang, "backToTop")}</span>
-            </button>
+                <svg
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m18 15-6-6-6 6"></path>
+                </svg>
+                <span>{t(lang, "backToTop")}</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -247,12 +252,16 @@ const hasMermaid = post.body?.includes("```mermaid") ?? false;
         window.addEventListener("scroll", syncBackToTop, { passive: true });
       }
 
-      // Go-back button (prefer browser history if same-origin)
+      // Go-back button (prefer browser history after internal ClientRouter navigation or same-origin referrer)
       const backLink = document.querySelector<HTMLAnchorElement>("[data-go-back]");
       if (backLink && backLink.dataset.bound !== "true") {
         backLink.dataset.bound = "true";
         backLink.addEventListener("click", e => {
-          if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+          const internalNavCount =
+            (window as unknown as { __blogInternalNavCount?: number }).__blogInternalNavCount ?? 0;
+          const sameOriginReferrer =
+            Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+          if (history.length > 1 && (internalNavCount > 0 || sameOriginReferrer)) {
             e.preventDefault();
             history.back();
           }
@@ -315,7 +324,10 @@ const hasMermaid = post.body?.includes("```mermaid") ?? false;
           document.documentElement.style.setProperty("--scroll-progress", String(ratio));
         };
         updateProgress();
-        window.addEventListener("scroll", updateProgress, { passive: true });
+        if (document.documentElement.dataset.progressBound !== "true") {
+          document.documentElement.dataset.progressBound = "true";
+          window.addEventListener("scroll", updateProgress, { passive: true });
+        }
       }
 
       // Initialize AdSense slots if present
