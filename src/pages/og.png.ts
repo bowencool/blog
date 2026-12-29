@@ -1,5 +1,5 @@
-import type { APIRoute } from "astro";
 import { generateOgImageForSite } from "@utils/og";
+import type { APIRoute } from "astro";
 
 export const GET: APIRoute = async () => {
   const png = await generateOgImageForSite();

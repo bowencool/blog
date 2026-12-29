@@ -1,7 +1,7 @@
-import type { APIContext } from "astro";
 import { SITE } from "@config";
 import { getPostsByLang, getUniqueTags, type TagGroup } from "@utils/posts";
 import { buildTagRss } from "@utils/rss";
+import type { APIContext } from "astro";
 
 export async function getStaticPaths() {
   const posts = await getPostsByLang("en");

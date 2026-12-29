@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
-import satori, { type SatoriOptions } from "satori";
-import { Resvg } from "@resvg/resvg-js";
-import type { BlogPost } from "./posts";
 import { SITE } from "@config";
 import { t } from "@i18n/utils";
+import { Resvg } from "@resvg/resvg-js";
+import satori, { type SatoriOptions } from "satori";
+import type { BlogPost } from "./posts";
 
 const fontRegular = await fs.readFile(`${process.cwd()}/public/ibm-plex-mono.regular.ttf`);
 const fontBold = await fs.readFile(`${process.cwd()}/public/ibm-plex-mono.bold.ttf`);

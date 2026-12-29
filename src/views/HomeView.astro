@@ -1,9 +1,9 @@
 ---
-import PageLayout from "@layouts/PageLayout.astro";
 import PostCard from "@components/PostCard.astro";
 import Socials from "@components/Socials.astro";
 import type { Locale } from "@i18n/ui";
 import { localizePath, t } from "@i18n/utils";
+import PageLayout from "@layouts/PageLayout.astro";
 import { getPostsByLang, getSortedPosts } from "@utils/posts";
 
 export interface Props {

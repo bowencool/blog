@@ -1,6 +1,6 @@
 ---
-import PostsView from "@views/PostsView.astro";
 import { getPagination, getPostsByLang, getSortedPosts } from "@utils/posts";
+import PostsView from "@views/PostsView.astro";
 
 const posts = getSortedPosts(await getPostsByLang("en"));
 const pagination = getPagination({ posts, page: 1, isIndex: true });

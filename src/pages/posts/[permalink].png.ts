@@ -1,6 +1,6 @@
-import type { APIRoute } from "astro";
 import { generateOgImageForPost } from "@utils/og";
-import { getPostPermalink, getPostsByLang, isPostPublished, type BlogPost } from "@utils/posts";
+import { type BlogPost, getPostPermalink, getPostsByLang, isPostPublished } from "@utils/posts";
+import type { APIRoute } from "astro";
 
 export async function getStaticPaths() {
   const [enPosts, zhPosts] = await Promise.all([getPostsByLang("en"), getPostsByLang("zh")]);

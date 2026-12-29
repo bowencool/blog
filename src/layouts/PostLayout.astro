@@ -1,16 +1,16 @@
 ---
 import { render } from "astro:content";
-import BaseLayout from "./BaseLayout.astro";
-import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
-import TableOfContents from "@components/TableOfContents.astro";
-import ShareLinks from "@components/ShareLinks.astro";
 import GiscusComments from "@components/GiscusComments.astro";
+import Header from "@components/Header.astro";
 import MermaidHydrator from "@components/MermaidHydrator.astro";
+import ShareLinks from "@components/ShareLinks.astro";
+import TableOfContents from "@components/TableOfContents.astro";
 import type { Locale } from "@i18n/ui";
 import { formatDate, localizePath, t, tTag } from "@i18n/utils";
-import { estimateReadingTime, getPostLang, getPostPermalink, type BlogPost } from "@utils/posts";
+import { type BlogPost, estimateReadingTime, getPostLang, getPostPermalink } from "@utils/posts";
 import { slugifyStr } from "@utils/slugify";
+import BaseLayout from "./BaseLayout.astro";
 
 export interface Props {
   post: BlogPost;
@@ -298,7 +298,7 @@ const hasMermaid = /^ {0,3}```[ \t]*mermaid(?:[ \t].*)?$/m.test(post.body ?? "")
         btn.textContent = copyLabel;
 
         btn.addEventListener("click", async () => {
-          const code = pre.querySelector("code")?.innerText ?? pre.innerText;
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
           try {
             await navigator.clipboard.writeText(code);
             btn.textContent = copiedLabel;
@@ -332,7 +332,9 @@ const hasMermaid = /^ {0,3}```[ \t]*mermaid(?:[ \t].*)?$/m.test(post.body ?? "")
       // Initialize AdSense slots if present
       const adSlots = document.querySelectorAll<HTMLElement>("ins.adsbygoogle:not([data-ad-pushed])");
       if (adSlots.length > 0 && typeof window !== "undefined") {
-        const ads = ((window as unknown as { adsbygoogle?: unknown[] }).adsbygoogle ??= []);
+        const win = window as unknown as { adsbygoogle?: unknown[] };
+        if (!win.adsbygoogle) win.adsbygoogle = [];
+        const ads = win.adsbygoogle;
         adSlots.forEach(slot => {
           slot.dataset.adPushed = "true";
           try {

@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, TAG_LABELS, UI_STRINGS, type Locale, type UiKey } from "./ui";
+import { DEFAULT_LOCALE, type Locale, TAG_LABELS, UI_STRINGS, type UiKey } from "./ui";
 
 export function getLangFromUrl(url: URL): Locale {
   return url.pathname === "/zh" || url.pathname.startsWith("/zh/") ? "zh" : DEFAULT_LOCALE;

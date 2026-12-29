@@ -1,7 +1,0 @@
-dist/
-.astro/
-.vercel/
-node_modules/
-pnpm-lock.yaml
-public/
-src/content/blog/

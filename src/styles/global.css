@@ -17,38 +17,38 @@ html {
 }
 
 /* Shiki dual-theme switching */
-.astro-code {
+:is(.prose, .not-prose) pre.astro-code {
   color: var(--shiki-light);
-  background-color: #f8fafc !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  padding: 1rem 1.25rem !important;
+  background-color: #f8fafc;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 1rem 1.25rem;
   font-size: 0.875rem;
   line-height: 1.7;
   overflow-x: auto;
 }
 
-.astro-code span {
+:is(.prose, .not-prose) pre.astro-code span {
   color: var(--shiki-light);
 }
 
-.dark .astro-code {
+.dark :is(.prose, .not-prose) pre.astro-code {
   color: var(--shiki-dark);
-  background-color: #111318 !important;
+  background-color: #111318;
 }
 
-.dark .astro-code span {
+.dark :is(.prose, .not-prose) pre.astro-code span {
   color: var(--shiki-dark);
 }
 
-.astro-code code {
+:is(.prose, .not-prose) pre.astro-code code {
   display: block;
   width: max-content;
   min-width: 100%;
-  background: transparent !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
   font-size: inherit;
   color: inherit;
 }

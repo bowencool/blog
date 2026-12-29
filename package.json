@@ -6,19 +6,19 @@
   "engines": {
     "node": ">=22.23.4"
   },
-  "packageManager": "pnpm@9.15.9",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro sync && tsc --noEmit --runExternalCode",
     "deploy": "vercel build && vercel deploy --prebuilt",
     "deploy:prod": "vercel build --prod && vercel deploy --prod --prebuilt && git push",
     "prepare": "husky",
-    "format:check": "prettier --check .",
-    "format": "prettier --write .",
-    "lint": "eslint ."
+    "format:check": "biome check .",
+    "format": "biome check --write .",
+    "lint": "biome check ."
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
@@ -43,24 +43,18 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "@eslint/js": "^10.0.1",
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@biomejs/biome": "^2.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.17.0",
-    "eslint-plugin-astro": "^3.2.3",
     "husky": "^9.1.7",
-    "lint-staged": "^15.5.0",
+    "lint-staged": "^17.7.1",
     "pagefind": "^1.6.0",
-    "prettier": "^3.10.3",
-    "prettier-plugin-astro": "^1.1.2",
-    "prettier-plugin-tailwindcss": "^0.8.1",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.79.0"
+    "typescript": "^7.1.2"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,mjs,md,mdx,json,astro,css}": [
-      "prettier --write"
+    "*.{js,jsx,ts,tsx,mjs,json,astro,css}": [
+      "biome check --write --no-errors-on-unmatched"
     ]
   }
 }

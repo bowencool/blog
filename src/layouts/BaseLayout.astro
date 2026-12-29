@@ -109,7 +109,7 @@ const socialImageURL = new URL(ogImage || "og.png", Astro.url.origin).href;
           if (getPreference() === "system") {
             applyTheme(document);
             const iframe = document.querySelector("iframe.giscus-frame");
-            if (iframe && iframe.contentWindow) {
+            if (iframe?.contentWindow) {
               iframe.contentWindow.postMessage(
                 { giscus: { setConfig: { theme: e.matches ? "dark" : "light" } } },
                 "https://giscus.app"

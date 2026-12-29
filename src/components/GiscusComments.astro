@@ -8,7 +8,7 @@ export interface Props {
 }
 
 const { permalink, originalUrl, lang } = Astro.props;
-const isFromGitHubIssue = Boolean(originalUrl && originalUrl.startsWith("https://github.com/bowencool/blog/issues"));
+const isFromGitHubIssue = Boolean(originalUrl?.startsWith("https://github.com/bowencool/blog/issues"));
 const giscusLang = lang === "zh" ? "zh-CN" : "en";
 ---
 

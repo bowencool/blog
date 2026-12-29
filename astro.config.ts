@@ -1,12 +1,12 @@
-import { defineConfig } from "astro/config";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
-import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "astro/config";
+import { h } from "hastscript";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeExternalLinks from "rehype-external-links";
-import { h } from "hastscript";
 import { rehypeMermaidClient } from "./src/utils/rehypeMermaid";
 
 export default defineConfig({

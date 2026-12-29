@@ -19,7 +19,7 @@ function extractText(node: HastNode): string {
 export function rehypeMermaidClient() {
   return (tree: HastNode) => {
     visit(tree, "element", (node: HastNode, index?: number, parent?: HastNode) => {
-      if (!parent || typeof index !== "number" || node.tagName !== "pre") return;
+      if (!parent?.children || typeof index !== "number" || node.tagName !== "pre") return;
 
       const dataLang = node.properties?.dataLanguage ?? node.properties?.["data-language"];
       const codeChild = node.children?.find(c => c.type === "element" && c.tagName === "code");
@@ -31,7 +31,7 @@ export function rehypeMermaidClient() {
       const source = extractText(codeChild ?? node).trim();
       const encoded = Buffer.from(source, "utf8").toString("base64");
 
-      parent.children![index] = {
+      parent.children[index] = {
         type: "element",
         tagName: "div",
         properties: {

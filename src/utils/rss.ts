@@ -2,7 +2,7 @@ import rss from "@astrojs/rss";
 import { SITE } from "@config";
 import type { Locale } from "@i18n/ui";
 import { localizePath, t, tTag } from "@i18n/utils";
-import { getPostPermalink, getPostsByLang, getSortedPosts, type BlogPost, type TagGroup } from "./posts";
+import { type BlogPost, getPostPermalink, getPostsByLang, getSortedPosts, type TagGroup } from "./posts";
 
 function buildRssItems(posts: BlogPost[], lang: Locale) {
   return posts.map(post => {

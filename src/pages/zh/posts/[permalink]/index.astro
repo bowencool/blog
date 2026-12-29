@@ -1,14 +1,14 @@
 ---
 import PostLayout from "@layouts/PostLayout.astro";
-import PostsView from "@views/PostsView.astro";
 import {
+  type BlogPost,
   getPageNumbers,
   getPagination,
   getPostPermalink,
   getPostsByLang,
   getSortedPosts,
-  type BlogPost,
 } from "@utils/posts";
+import PostsView from "@views/PostsView.astro";
 
 export interface Props {
   post?: BlogPost;
@@ -38,4 +38,4 @@ const sortedPosts = post ? [] : getSortedPosts(await getPostsByLang("zh"));
 const pagination = post ? null : getPagination({ posts: sortedPosts, page: permalink });
 ---
 
-{post ? <PostLayout post={post} lang="zh" /> : <PostsView lang="zh" {...pagination!} />}
+{post ? <PostLayout post={post} lang="zh" /> : pagination && <PostsView lang="zh" {...pagination} />}
